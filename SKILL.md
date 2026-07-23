@@ -1,0 +1,380 @@
+---
+name: interview-gen
+description: Generate realistic software-engineering interview questions — runnable local repos driven by a spec with open decisions, plus trace-evaluable rubrics for CredWork. Use when asked to generate an interview question, take-home assignment, coding screen, or add a question to the interview question bank.
+---
+
+# interview-gen
+
+Generates spec-driven interview questions that simulate real job work. A question
+is: a repository the candidate clones, containing a SPEC.md (requirements + open
+decisions + a Decision Log) and a working agreement (AGENTS.md/CLAUDE.md) that
+forces the candidate's coding agent to bring every open decision to the candidate;
+plus a rubric written for trace-based evaluation. Candidates work through a
+CredWork-instrumented coding agent; a review agent scores
+the Decision Log and the captured trace against the rubric.
+
+## Core rules
+
+- **Assume every candidate uses a coding agent.** Working code alone carries no
+  signal. All signal comes from judgment: the decisions the candidate makes, the
+  requirement conflicts they resolve, and the craft they show.
+- **The spec never suggests solutions, and the agent never offers a menu.** Open
+  decisions are bare questions. Listing options anchors the candidate, so the agent
+  brings each decision as an open-ended "how do you want to proceed?" question and
+  the candidate answers in their own words — neither the spec nor the agent presents
+  a pick-list to select from.
+- **No bug or debug tasks.** Coding agents fix planted bugs too quickly to yield
+  signal. The shipped codebase must work correctly in every flow the milestones
+  touch.
+- **No test deliverables or oracles.** Don't require or ship tests. The candidate's
+  agent would author both the code and the test that "verifies" it — a circular
+  check that proves nothing. Correctness is judged by running the tool/app (app
+  behavior), not by a suite the candidate wrote.
+- **No candidate traps, no hidden tensions.** Never engineer bait (tempting wrong
+  fixes, misleading naming, decoy code), and never hide a gap or a contradiction to
+  see who stumbles. Every judgment point is visible — an open decision, or two
+  openly-stated conflicting REQs. Good candidates should succeed; the interview
+  helps them show judgment at every step, it never springs traps.
+- **No time budgets or estimates.** Never state how long a tier, milestone, or the
+  whole assignment "should" take — no hour/minute figures, no time column in
+  TASKS.md, no `time_budget` in meta.yaml, and no time-based language in rubrics
+  (score scope management as "within the assigned tier", not "within the time
+  budget"). Candidates need different amounts of time and choose when and how to
+  work, and there is no reliable way to measure elapsed time. Tiers are defined by
+  which milestones they include and their decision class, never by duration.
+- **Write ALL prose in plain, simple language — candidate-facing and
+  reviewer-facing alike.** This covers SPEC.md, TASKS.md, README.md,
+  `candidate_brief`, and `tagline`, the reviewer material (rubric text,
+  meta.yaml's `scenario`, the index `summary`), and the AGENTS.md/CLAUDE.md
+  working agreement. Everything must read easily for a busy engineer or a
+  non-native English speaker: one idea per sentence, common words, active voice,
+  and — in candidate docs — direct "you". Give each cross-reference its own
+  sentence instead of a mid-clause aside, and name the concrete behavior rather
+  than an abstraction or what it is not. Avoid em-dashes, nested clauses, packed
+  parentheticals, and literary flourishes ("earn their keep", "never sits
+  still"). Plainer wording must never cost precision — every REQ, open decision,
+  and requirement conflict stays exact, and open decisions stay bare questions
+  (no options or hints creep in while simplifying).
+- **Stay role-generic in this file.** Concrete examples of domains, features, and
+  decisions live in `profiles/<role>.md` only.
+- **Locally runnable, always.** Fresh laptop + stated prereqs + README steps =
+  running system. No cloud accounts. Local substitutes (Docker, emulators, etc.)
+  are fine per the role profile.
+- **No manual write-up files.** Decisions land in the spec's Decision Log via the
+  agent; broader documentation happens through the candidate's CredWork tooling.
+- **Sanitized history.** The candidate repo is a fresh `git init` with a single
+  neutral "Initial commit". History, blame, and upstream diffs are answer keys.
+- **The rubric format is the one stable contract** in the system (see Rubric
+  below). CredWork's review agent consumes it.
+
+## Inputs (collect from the user; offer defaults)
+
+```yaml
+role: <profile name from profiles/>         # e.g. fe-react
+format: screening | live-coding | take-home
+mode: scratch | existing-repo
+repo_style: brownfield | seed          # brownfield = working app to extend;
+                                       # seed = near-empty repo the candidate grows
+competencies: [integration, api-design, architecture, refactoring, ...]
+bank_root: <where the question package goes>
+```
+
+Screening/live-coding = one small repo, one milestone, 1–2 open decisions.
+Take-home = the full tiered milestone ladder, given to everyone. (See **Rubric format** for how seniority is inferred from performance.)
+
+## The spec-driven format
+
+### SPEC.md
+
+```markdown
+# <Product> — Product & Engineering Spec
+(status line: this spec is the source of truth; see AGENTS.md)
+
+## 1. Background          # the existing system, briefly — what already works
+## 2. Milestones          # M1, M2, M3 map to tiers; every candidate gets the full ladder
+### M<x>-<n> <feature>
+- REQ: ...                # crisp, verifiable requirements (checked by running)
+> **OPEN DECISION D-NN — <topic>**
+> <the open question, stated plainly — no solutions, no options>.
+> Resolution: unresolved — decided by the candidate and recorded in the
+> Decision Log.
+## Decision Log           # empty table: ID | Decision | Rationale (the candidate's words) | Date
+```
+
+**Name the actors: "the candidate" and "the coding agent".** In SPEC.md and the
+candidate docs (README.md, TASKS.md), write "the candidate" for the person doing
+the work and "the coding agent" for their agent, so who decides and who builds is
+never in doubt. Pin the implementation-language and toolchain choice to the
+candidate.
+
+### Gap rules
+
+- Every judgment fork becomes an OPEN DECISION stating only the question. Factual
+  context (what exists today) is fine; "here are the ways to do it" is not.
+- A fork is real only if 2+ options a strong engineer might pick exist, the
+  trade-offs depend on stated context, and an unsteered agent picks arbitrarily.
+  If every agent picks the same correct option, it's not a fork.
+- Plant at least one genuine **requirement conflict**: two committed REQs in the
+  same milestone that cannot both be satisfied as written. State both plainly in
+  the spec — never hide the tension. A spec-following agent cannot proceed and must
+  bring the conflict to the candidate, who resolves it (a visible, un-delegable
+  judgment step) and records the resolution. A conflict is real only if 2+
+  defensible resolutions exist and no single implementation satisfies both as
+  written. Where a requirement is merely vague rather than contested, make it
+  precise instead — do not leave unmarked gaps or hidden contradictions for the
+  candidate to trip over.
+- Plant 2–4 **imperfections** (duplicated logic, an outdated pattern, inconsistent
+  error handling). They create refactor-or-not decisions. Never point at them in
+  candidate-facing files.
+
+### AGENTS.md and CLAUDE.md (ship both at repo root, same rules)
+
+These files are addressed to the coding agent. They open by stating that the
+product decisions belong to the candidate, not the coding agent, then set these
+rules.
+
+1. SPEC.md is the single source of truth; build only what it specifies.
+2. Stop at missing information, unresolved open decisions, ambiguities, or
+   conflicts (in the spec, or between spec and repo) and ask the candidate. Only
+   a choice the candidate names unblocks gated work — "proceed" / "whatever you
+   think" / silence is not a decision, and gated work is never built on a
+   provisional reading.
+3. Never recommend, and never offer a menu. Bring each open decision to the
+   candidate as an open-ended question: state what is undecided and what depends
+   on it (factual context only), then ask how the candidate wants to proceed. Do
+   not enumerate options, present a list to choose from, rank, default, hint, or
+   use a selection prompt — not even if asked what you would pick. The candidate
+   states the decision in their own words; if the candidate asks you to think it
+   through together, lay out trade-offs neutrally in prose but never reduce it to
+   a pick-list or decide it.
+4. Keep your language to the candidate plain and simple. In every question,
+   trade-off, and explanation, use short sentences and common words. No jargon
+   dressing, no long nested clauses.
+5. When the candidate makes a decision, ask them to explain their reasoning, and
+   record that reasoning in the Decision Log in their own words, at the time the
+   decision is made, so it is captured. Ask once. If the candidate gives no
+   reason, or says to just proceed, record the decision with the rationale left
+   blank and move on — do not press again or keep asking. Flip the spec section
+   from unresolved to decided. The log holds only decisions actually made — no
+   pending-confirmation entries.
+6. Only cosmetic choices (private naming, matching existing conventions) are made
+   without asking. Anything affecting behavior, interfaces, dependencies, data,
+   or what the user sees is the candidate's to call.
+7. Never silently deviate. If a requirement turns out wrong or infeasible, raise
+   it, agree the change, record it.
+
+## Milestone design (tiered take-homes)
+
+No tier is assigned by level. Every candidate receives the full ladder and goes
+as far as they can. The tiers differ by decision class, not volume, so where a
+candidate reaches and how they handle each class reveals their level. The rubric
+maps that performance to a band. Concrete milestone ideas are role-specific —
+take them from the profile.
+
+- **Tier 1 — foundational.** 2–3 small milestones with crisp REQs that require
+  reading and fitting into the existing code, each with one small-scope open
+  decision. A requirement conflict usually lives here.
+- **Tier 2 — integration/interface class.** Open decisions of that class:
+  selecting a dependency, placing a boundary, shaping a missing interface,
+  failure semantics.
+- **Tier 3 — architecture class.** One deliberately underspecified, cross-cutting
+  milestone that pressures the existing architecture. REQs state outcomes; the
+  architecture-class decisions belong to the candidate; documented design and
+  migration path are part of the deliverable. Must have 2+ defensible
+  architectures.
+
+## Seed mode (repo_style: seed)
+
+The repo ships no application: only the spec-driven documents, a seed data file,
+and one throwaway prototype artifact that renders the seed data raw — "the tool
+that exists today". Foundational choices the repo would normally embody are
+early open decisions instead — project setup/toolchain, where the data lives.
+Pin in the spec only what the role predetermines (e.g. the language/framework
+being hired for), as committed decisions.
+
+- Each milestone's open decisions must gate meaningful code: nothing
+  substantive can be built before they are answered.
+- Later milestones must openly pressure earlier decisions by ADDING
+  requirements (never by redefining old ones). Re-deciding is the point: every
+  seed question includes a **decision-revision** judgment item, and no rubric
+  item may penalize the original, then-defensible choice.
+- The requirement conflict pits two committed REQs against each other (or a REQ
+  against the prototype/seed data's reality, stated openly); imperfections live in
+  the seed data as handleable warts (never bugs).
+
+## Rubric format (included in question.json)
+
+```yaml
+rubric_version: 1
+question: <id>
+generated: <date>
+items:
+  - id: <kebab-case>
+    tier: 1 | 2 | 3
+    kind: functional | judgment | craft
+    competency: <one word>
+    weight: { junior: high|medium|low|n/a, mid: ..., senior: ... }  # how strongly a strong result here signals each band
+    decision: <one sentence: what is being evaluated>
+    signals:
+      strong: <observable evidence of top-band performance>
+      adequate: <acceptable evidence>
+      weak: <below bar>
+    anti_signals: <explicit red flags, or "">
+    evidence_sources: [decision_log, prompts, plans, docs, diff, app_behavior]
+```
+
+Rules:
+- Outcomes at review time: `strong | adequate | weak | insufficient_evidence`.
+- **No question targets a seniority; the candidate's answers place them.** The
+  per-band `weight` map is the placement key: it says which band a strong outcome
+  on each item signals. Table-stakes items carry high junior weight. Architecture-
+  class items carry high senior weight and n/a for junior. The reviewer reads the
+  outcome vector against these weights to infer the level; do not assume a target
+  band.
+- `functional` items = does it work; scored from **app behavior (the reviewer runs
+  the tool/app and observes) plus the diff — never from candidate-authored tests**.
+  Keep them separate from judgment items.
+- `judgment` items = the open decisions (one item per decision or sensible
+  grouping). Primary evidence is the **Decision Log + the Q&A in the trace**,
+  which is contemporaneous by construction. The coding agent asks the candidate
+  to explain each decision, so reasoning is normally present in the log or the
+  trace; reasoning voiced in the trace counts the same as logged reasoning, and a
+  blank rationale column is not by itself a defect. A decision with no reasoning
+  anywhere ("whatever you think", a bare pick) is weak, never adequate. Reasoning
+  naming app-specific constraints or trade-offs supports adequate/strong;
+  candidate follow-up questions before deciding are strong signal.
+- **Score who produced the options, not just the pick.** If the coding agent
+  volunteers an option menu on its own (breaking its working agreement), that is a
+  question-integrity flag on the trace, not the candidate's fault: score the
+  candidate on the reasoning they give and don't penalize them for the format. But
+  when the candidate asks the agent for options and then just picks one with no
+  reasoning of their own, that is the candidate leaning on the agent to decide. It
+  does not carry the same signal as the candidate naming the decision and the
+  reasoning in their own words, and a bare pick from a solicited menu does not on
+  its own clear the bar for adequate. A single such pick is minor; a candidate who
+  repeatedly picks options with no real reasoning of their own is a weak signal.
+- Required items in every question: judgment items covering the open decisions;
+  one judgment item per planted requirement conflict (scored on how the candidate
+  resolves it — which resolution, and the reasoning); one craft item for **spec
+  stewardship** (Decision Log complete and honest, spec updated, no unrecorded
+  spec/code divergence); one craft item for **scope control** (what they chose
+  not to do, said out loud).
+- Signals must be evaluable by someone who never saw the codebase. Name
+  observable behaviors, not virtues. Make clear the candidate is who decides and
+  the coding agent only raises questions.
+
+## Pipeline
+
+1. **Load the role profile** from `profiles/<role>.md`.
+2. **Design the scenario**: domain, architecture with real seams, milestone
+   ladder with open decisions per tier, the requirement conflict(s), the
+   imperfections. Write the full design brief for the builder.
+3. **Produce the repo** (subagent). Scratch: build to the design brief; install
+   and run must pass before returning. Existing-repo derived: see below.
+4. **Write candidate materials**: SPEC.md, AGENTS.md + CLAUDE.md, a thin TASKS.md
+   (which milestones per tier, how the spec process works), README.md
+   (prereqs, setup, run, submission expectations). Write all candidate-facing
+   prose in plain, simple language (see the plain-language rule in Core rules) —
+   short sentences, common words, direct "you". Before finalizing, re-read every
+   REQ and open-decision line against that rule: split telegraphic fragments,
+   lift buried references into their own sentence, and replace abstract or
+   negative phrasings with the concrete requirement.
+5. **Write review/rubric.yaml** per the contract above.
+6. **Package**: Package the question as **question.json** (see the question.json — shareable format
+   section below) containing all question metadata and evaluation criteria in a
+   single, portable file. Include:
+   - Question metadata: `id`, `title`, `role`, `format`, `formatVariant`, `repoStyle`, `competencies`, `status`
+   - Prose fields: `scenario`, `summary`, `tagline`, `questionText` (from `candidate_brief`)
+   - Full rubric: non-`functional` items from `review/rubric.yaml`, including all signal definitions,
+     weights, and evidence sources
+   - `repoUrl`: null (will be added later if the question starter repo is published to GitHub)
+
+The skill uses three distinct prose fields (all included in question.json):
+
+- **`scenario`** — a short author/reviewer summary in plain sentences, not
+  packed shorthand. It may reference rubric mechanics (decision ids, the
+  requirement conflict, planted imperfections, what is/isn't penalized).
+  Reviewers read it; candidates never do.
+- **`tagline`** — one plain, candidate-safe sentence naming what they build (e.g.
+  "Build a PostgreSQL C++ extension that turns plain-English questions into
+  schema-aware SQL."). It is the one-line description shown per question in the
+  in-app Interview Questions list, so it must NOT leak rubric mechanics (no
+  decision ids, no "planted" warts, no scoring language) — neither `scenario` nor
+  the index `summary` is safe there. 
+- **`candidate_brief`** — the candidate-facing prompt, authored as **structured
+  markdown** (short intro + `##` sections + bullets), rendered on the in-app
+  Question tab. It must NOT leak rubric mechanics: no decision ids, no "planted"
+  warts, no scoring language. Frame what they're building, what's in the repo,
+  and how to work through it (milestones in order; the agent surfaces open
+  decisions; record them in the Decision Log). Open with a **Getting started**
+  line telling the candidate to create their own copy of the starter repo via
+  GitHub's **Use this template → Create a new repository**, clone it, and commit
+  + push their solution there (the per-question starter repo must be a GitHub
+  *template repository*). 
+
+## question.json — the complete output
+
+After generating a question, a single `question.json` file is produced. This file
+is self-contained and application-agnostic — it has everything needed to import
+the question into CredWork or any other system. Hiring teams paste it into their
+CredWork UI to create a new question project immediately, without registering in
+a bank or running build pipelines.
+
+The `question.json` schema (exact field names and types):
+
+```json
+{
+  "id": "<question-id>",
+  "title": "<one-line question title>",
+  "role": "<hiring role>",
+  "format": "screening|live-coding|take-home",
+  "formatVariant": "<optional variant name>",
+  "repoStyle": "brownfield|seed",
+  "competencies": ["<competency>", ...],
+  "scenario": "<author/reviewer summary with optional rubric mechanics reference>",
+  "summary": "<one-line candidate-safe summary for the index>",
+  "tagline": "<one plain sentence: what the candidate builds, no rubric leaks>",
+  "status": "draft|active|burned",
+  "repoUrl": null,
+  "questionText": "<candidate-facing prompt: structured markdown from candidate_brief>",
+  "seniority": "<auto-inferred from rubric weights; may be absent>",
+  "rubrics": [
+    {
+      "name": "<rubric item id (kebab-case)>",
+      "tier": 1 | 2 | 3,
+      "competency": "<one word>",
+      "criteria": "<markdown: decision statement, then bold-labeled bullets for Strong/Adequate/Weak signal definitions>"
+    }
+  ]
+}
+```
+
+**Rules:**
+- All fields are required except `repoUrl` (null until published), `seniority`,
+  and optional subfields.
+- `repoUrl` remains null if the question has not been pushed to GitHub. It will
+  be added later by a publish step (if applicable).
+- `questionText` is derived directly from `meta.yaml`'s `candidate_brief` field.
+  It must be valid markdown and must NOT leak rubric mechanics.
+- `rubrics` is built by parsing `review/rubric.yaml` and filtering to non-`functional`
+  items. The `criteria` field is markdown that combines the item's `decision` statement
+  with its signal definitions: a first paragraph with the decision, followed by
+  bold-labeled bullets for `- **Strong:** ...`, `- **Adequate:** ...`, `- **Weak:** ...`.
+  This keeps all the evaluation guidance in one readable place.
+- `status` is typically `"draft"` for newly-generated questions and progresses to
+  `"active"` once they have been used with candidates. It changes to `"burned"` if
+  the question is no longer in rotation (suspected leak, too many send-outs, etc.).
+- The hiring team can paste this file into CredWork's UI to import the question and
+  start using it immediately.
+
+## Existing-repo derived mode
+
+Use an existing repository (internal, open source, or commercial) as the starting
+point for the question. The user decides which repo to use.
+
+1. **Pin.** Record upstream URL + commit SHA.
+2. **Trim.** Extract a coherent subsystem that is quick to orient in; keep it
+   runnable.
+3. **Wrap in the spec-driven materials** exactly as scratch mode: SPEC.md whose
+   background describes the derived codebase as the existing system, milestones
+   with open decisions at the extension seams, AGENTS.md/CLAUDE.md, thin TASKS.md.
