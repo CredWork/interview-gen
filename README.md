@@ -7,7 +7,7 @@ Generate spec-driven, take-home interview questions for software engineers. Each
 The skill generates interview questions in three steps:
 
 1. **Design** — You describe your hiring need (role, format, domain, competencies), and the skill designs a scenario with a milestone ladder and open decisions
-2. **Build** — The skill produces a runnable starter repo and candidate-facing materials (SPEC.md, AGENTS.md, CLAUDE.md, README.md)
+2. **Build** — The skill produces a runnable starter repo by building its existing system in iterations (one layer per subagent), so its tech debt is realistic accretion rather than placed by hand, plus candidate-facing materials (SPEC.md, AGENTS.md, CLAUDE.md, README.md)
 3. **Package** — The skill writes a `rubric.yaml` for evaluation, a `meta.yaml` with question metadata, and a `question.json` file containing the full question in shareable format
 
 ## Installation
@@ -68,6 +68,7 @@ General software engineer. A role-agnostic template suitable for:
 ## Core principles
 
 - **Spec-driven** — Candidates receive a SPEC.md with open decisions, not a menu. They decide; the coding agent raises questions.
+- **Realistic tech debt** — The existing system is grown in iterations by subagents, each layering one new requirement onto code written for an earlier goal. Its rough edges are real accretion, not planted traps, so refactor-or-not judgment is tested the way it is on the job.
 - **Decision-focused** — The rubric scores judgment (how they resolved conflicts, what they chose to build/skip), not just correctness.
 - **Trace-evaluable** — A Decision Log captures every major choice and reasoning in real-time. Reviewers score from the trace + diff, not from hand-written summaries.
 - **No tests required** — Candidates don't write tests; the rubric scores behavior by running the tool/app. Avoids circular validation.

@@ -35,6 +35,13 @@ the Decision Log and the captured trace against the rubric.
   see who stumbles. Every judgment point is visible — an open decision, or two
   openly-stated conflicting REQs. Good candidates should succeed; the interview
   helps them show judgment at every step, it never springs traps.
+- **Tech debt is grown, not planted.** The existing system is built in iterations
+  by subagents, so its rough edges are real accretion, not placed after the fact
+  (see **Iterative construction**). This is never a trap: the debt is plain to read,
+  and the candidate is scored on the judgment they show when a milestone leads them
+  into it, never on the debt's mere presence. Each iteration still ships code that
+  runs and is correct; tech debt is not a bug. Do not decide up front what kinds of
+  debt to create — let it come from how each iteration is built.
 - **No time budgets or estimates.** Never state how long a tier, milestone, or the
   whole assignment "should" take — no hour/minute figures, no time column in
   TASKS.md, no `time_budget` in meta.yaml, and no time-based language in rubrics
@@ -123,8 +130,10 @@ candidate.
   written. Where a requirement is merely vague rather than contested, make it
   precise instead — do not leave unmarked gaps or hidden contradictions for the
   candidate to trip over.
-- Plant 2–4 **imperfections** (duplicated logic, an outdated pattern, inconsistent
-  error handling). They create refactor-or-not decisions. Never point at them in
+- **Imperfections** are not placed after the fact. They emerge from iterative
+  construction (see **Iterative construction**) and create refactor-or-not
+  decisions. Steer the build so a few of these rough edges land near the
+  seams the candidate's milestones will touch. Never point at them in
   candidate-facing files.
 
 ### AGENTS.md and CLAUDE.md (ship both at repo root, same rules)
@@ -163,7 +172,7 @@ rules.
 7. Never silently deviate. If a requirement turns out wrong or infeasible, raise
    it, agree the change, record it.
 
-## Milestone design (tiered take-homes)
+## Milestone design 
 
 No tier is assigned by level. Every candidate receives the full ladder and goes
 as far as they can. The tiers differ by decision class, not volume, so where a
@@ -183,6 +192,68 @@ take them from the profile.
   migration path are part of the deliverable. Must have 2+ defensible
   architectures.
 
+## Iterative construction (the existing system)
+
+The starter repo is built in layers by subagents, one layer at a time, so its tech
+debt is real accretion instead of placed by hand. Real code carries debt because
+each new requirement is layered onto code written for an earlier, narrower goal,
+reusing the same decisions past the point they fit. Reproduce that.
+
+**The main agent plans the whole arc; each builder sees only its own layer.**
+Authentic debt comes from building without knowing what comes next. So:
+
+- The main agent designs an **evolution timeline** before any code is written: an
+  ordered list of 3–5 iterations. Iteration 1 is the original narrow purpose the
+  code first served. Each later iteration is one new requirement that "came in"
+  afterward and is bolted onto the existing code. The main agent designs this arc
+  with foresight, so the accumulated debt lands near the seams the candidate's
+  milestones will touch — the extension points where a real engineer meets the
+  consequences of past choices.
+- The main agent dispatches **one subagent per iteration, in order, waiting for each
+  to finish before starting the next.** Each subagent receives the repo exactly as
+  the previous iteration left it, plus this iteration's single new requirement, and
+  nothing about future iterations. It builds only that requirement.
+- Each builder is told to work like a team shipping under normal pressure: extend
+  what is there, reuse the existing patterns, structures, and past decisions even
+  when the fit is imperfect, and make the smallest change that satisfies the new
+  requirement. Do not refactor earlier layers. Do not generalize for needs that are
+  not yet in front of you. Do not add tests. Do not aim for any particular kind of
+  debt; whatever this way of working produces is the right kind.
+- Every iteration must leave the app installing, running, and correct in the flows
+  it touches. The debt lives in the shape of the code, never in a broken flow (see
+  the No bug rule).
+
+The result is a codebase whose imperfections a strong engineer recognizes and can
+choose to refactor around or leave, exactly as in a real brownfield task. It is not
+bait: nothing is disguised, mislabeled, or hidden. The candidate is never penalized
+for the debt itself, only scored on the judgment they show when a milestone leads
+them into it.
+
+**The per-iteration subagent brief** states: the current repo state is the whole
+product as it exists today; here is the one new requirement to add; build the
+smallest change that satisfies it by extending and reusing what is already there;
+do not refactor, do not generalize ahead of need, do not add tests; leave it
+installing, running, and correct.
+
+**After the final iteration, sanitize.** Collapse every iteration commit into the
+single neutral "Initial commit" (see Sanitized history). The iteration timeline is
+an answer key: it must not ship in git history, blame, commit messages, comments,
+or docs. Record the timeline only in the reviewer-facing `scenario`, so a reviewer
+understands where the debt came from and why it is fair to the candidate.
+
+**Per mode:**
+- **Brownfield / scratch** — build the existing system through the full iteration
+  ladder as above.
+- **Seed** — the repo ships almost no application, so there is little to accrete.
+  Build the one throwaway prototype artifact in a couple of quick layers if that
+  makes its rough edges feel real; otherwise the seed data and prototype carry the
+  debt as described in Seed mode. Keep the same rules (no refactor, no tests, runs
+  correctly, history collapsed).
+- **Existing-repo derived** — the upstream code already carries real accreted debt,
+  so no synthetic iteration ladder is needed. When you extend the trimmed subsystem
+  to reach the scenario, add those extensions in the same iterative, myopic way so
+  the new layers match the debt profile of the code they sit on.
+
 ## Seed mode (repo_style: seed)
 
 The repo ships no application: only the spec-driven documents, a seed data file,
@@ -200,7 +271,27 @@ being hired for), as committed decisions.
   item may penalize the original, then-defensible choice.
 - The requirement conflict pits two committed REQs against each other (or a REQ
   against the prototype/seed data's reality, stated openly); imperfections live in
-  the seed data as handleable warts (never bugs).
+  the seed data as handleable rough edges (never bugs). Where the prototype is built
+  in a couple of quick layers, let its rough edges accrete the same way (see
+  **Iterative construction**).
+
+## Existing-repo derived mode (mode: existing-repo)
+
+Use an existing repository (internal, open source, or commercial) as the starting
+point for the question. The user decides which repo to use.
+
+1. **Pin.** Record upstream URL + commit SHA.
+2. **Trim.** Extract a coherent subsystem that is quick to orient in; keep it
+   runnable.
+3. **Extend to fit the scenario, iteratively.** The upstream code already carries
+   real accreted debt, so no synthetic iteration ladder is needed. When you must add
+   code to reach the scenario, layer those extensions the same myopic way as
+   **Iterative construction** (one requirement at a time, reuse existing patterns,
+   no refactor, no tests, runs correctly) so the new layers match the debt profile
+   of the code they sit on.
+4. **Wrap in the spec-driven materials** exactly as scratch mode: SPEC.md whose
+   background describes the derived codebase as the existing system, milestones
+   with open decisions at the extension seams, AGENTS.md/CLAUDE.md, thin TASKS.md.
 
 ## Rubric format (included in question.json)
 
@@ -267,10 +358,15 @@ Rules:
 
 1. **Load the role profile** from `profiles/<role>.md`.
 2. **Design the scenario**: domain, architecture with real seams, milestone
-   ladder with open decisions per tier, the requirement conflict(s), the
-   imperfections. Write the full design brief for the builder.
-3. **Produce the repo** (subagent). Scratch: build to the design brief; install
-   and run must pass before returning. Existing-repo derived: see below.
+   ladder with open decisions per tier, the requirement conflict(s), and the
+   **evolution timeline** (the ordered iterations whose accretion produces the tech
+   debt — see **Iterative construction**). Write the full design brief.
+3. **Produce the repo by iterations** (subagents, one at a time). Do not build the
+   existing system in a single pass. The main agent dispatches one subagent per
+   iteration in order, each seeing only the prior repo state and its own new
+   requirement, per **Iterative construction**. After the last iteration, install
+   and run must pass, then collapse the iteration commits into one neutral "Initial
+   commit". For existing-repo mode, follow **Existing-repo derived mode** instead.
 4. **Write candidate materials**: SPEC.md, AGENTS.md + CLAUDE.md, a thin TASKS.md
    (which milestones per tier, how the spec process works), README.md
    (prereqs, setup, run, submission expectations). Write all candidate-facing
@@ -293,18 +389,19 @@ The skill uses three distinct prose fields (all included in question.json):
 
 - **`scenario`** — a short author/reviewer summary in plain sentences, not
   packed shorthand. It may reference rubric mechanics (decision ids, the
-  requirement conflict, planted imperfections, what is/isn't penalized).
+  requirement conflict, what is/isn't penalized) and is where the **evolution
+  timeline** is recorded, so a reviewer understands where the tech debt came from.
   Reviewers read it; candidates never do.
 - **`tagline`** — one plain, candidate-safe sentence naming what they build (e.g.
   "Build a PostgreSQL C++ extension that turns plain-English questions into
   schema-aware SQL."). It is the one-line description shown per question in the
   in-app Interview Questions list, so it must NOT leak rubric mechanics (no
-  decision ids, no "planted" warts, no scoring language) — neither `scenario` nor
+  decision ids, no tech-debt callouts, no scoring language) — neither `scenario` nor
   the index `summary` is safe there. 
 - **`candidate_brief`** — the candidate-facing prompt, authored as **structured
   markdown** (short intro + `##` sections + bullets), rendered on the in-app
-  Question tab. It must NOT leak rubric mechanics: no decision ids, no "planted"
-  warts, no scoring language. Frame what they're building, what's in the repo,
+  Question tab. It must NOT leak rubric mechanics: no decision ids, no tech-debt
+  callouts, no scoring language. Frame what they're building, what's in the repo,
   and how to work through it (milestones in order; the agent surfaces open
   decisions; record them in the Decision Log). Open with a **Getting started**
   line telling the candidate to create their own copy of the starter repo via
@@ -366,15 +463,3 @@ The `question.json` schema (exact field names and types):
   the question is no longer in rotation (suspected leak, too many send-outs, etc.).
 - The hiring team can paste this file into CredWork's UI to import the question and
   start using it immediately.
-
-## Existing-repo derived mode
-
-Use an existing repository (internal, open source, or commercial) as the starting
-point for the question. The user decides which repo to use.
-
-1. **Pin.** Record upstream URL + commit SHA.
-2. **Trim.** Extract a coherent subsystem that is quick to orient in; keep it
-   runnable.
-3. **Wrap in the spec-driven materials** exactly as scratch mode: SPEC.md whose
-   background describes the derived codebase as the existing system, milestones
-   with open decisions at the extension seams, AGENTS.md/CLAUDE.md, thin TASKS.md.
