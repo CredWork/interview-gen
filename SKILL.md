@@ -35,13 +35,15 @@ the Decision Log and the captured trace against the rubric.
   see who stumbles. Every judgment point is visible — an open decision, or two
   openly-stated conflicting REQs. Good candidates should succeed; the interview
   helps them show judgment at every step, it never springs traps.
-- **Tech debt is grown, not planted.** The existing system is built in iterations
-  by subagents, so its rough edges are real accretion, not placed after the fact
-  (see **Iterative construction**). This is never a trap: the debt is plain to read,
-  and the candidate is scored on the judgment they show when a milestone leads them
-  into it, never on the debt's mere presence. Each iteration still ships code that
-  runs and is correct; tech debt is not a bug. Do not decide up front what kinds of
-  debt to create — let it come from how each iteration is built.
+- **Tech debt is grown, not planted, and it runs high.** The existing system is
+  built in iterations by subagents, so its rough edges are real accretion, not
+  placed after the fact (see **Iterative construction**). Each iteration takes the
+  quick, workable path instead of the clean one, so the debt piles up. This is never
+  a trap: the debt is plain to read, and the candidate is scored on the judgment
+  they show when a milestone leads them into it, never on the debt's mere presence.
+  Each iteration still ships code that runs and is correct; tech debt is not a bug.
+  Do not decide up front what kinds of debt to create — let it come from how each
+  iteration is built.
 - **No time budgets or estimates.** Never state how long a tier, milestone, or the
   whole assignment "should" take — no hour/minute figures, no time column in
   TASKS.md, no `time_budget` in meta.yaml, and no time-based language in rubrics
@@ -57,9 +59,10 @@ the Decision Log and the captured trace against the rubric.
   non-native English speaker: one idea per sentence, common words, active voice,
   and — in candidate docs — direct "you". Give each cross-reference its own
   sentence instead of a mid-clause aside, and name the concrete behavior rather
-  than an abstraction or what it is not. Avoid em-dashes, nested clauses, packed
-  parentheticals, and literary flourishes ("earn their keep", "never sits
-  still"). Plainer wording must never cost precision — every REQ, open decision,
+  than an abstraction or what it is not. Keep each sentence short and say one thing.
+  Avoid em-dashes, nested clauses, packed parentheticals, metaphors ("the rough
+  edges land exactly on the milestone seams"), and literary flourishes ("earn their
+  keep", "never sits still"). Plainer wording must never cost precision — every REQ, open decision,
   and requirement conflict stays exact, and open decisions stay bare questions
   (no options or hints creep in while simplifying).
 - **Stay role-generic in this file.** Concrete examples of domains, features, and
@@ -132,8 +135,8 @@ candidate.
   candidate to trip over.
 - **Imperfections** are not placed after the fact. They emerge from iterative
   construction (see **Iterative construction**) and create refactor-or-not
-  decisions. Steer the build so a few of these rough edges land near the
-  seams the candidate's milestones will touch. Never point at them in
+  decisions. Steer the build so a few of these rough edges sit in the parts of the
+  code the candidate's milestones will extend. Never point at them in
   candidate-facing files.
 
 ### AGENTS.md and CLAUDE.md (ship both at repo root, same rules)
@@ -206,19 +209,22 @@ Authentic debt comes from building without knowing what comes next. So:
   ordered list of 3–5 iterations. Iteration 1 is the original narrow purpose the
   code first served. Each later iteration is one new requirement that "came in"
   afterward and is bolted onto the existing code. The main agent designs this arc
-  with foresight, so the accumulated debt lands near the seams the candidate's
-  milestones will touch — the extension points where a real engineer meets the
-  consequences of past choices.
+  with foresight, so the accumulated debt sits in the parts of the code the
+  candidate's milestones will extend. These are the points where a real engineer
+  runs into the results of past choices.
 - The main agent dispatches **one subagent per iteration, in order, waiting for each
   to finish before starting the next.** Each subagent receives the repo exactly as
   the previous iteration left it, plus this iteration's single new requirement, and
   nothing about future iterations. It builds only that requirement.
-- Each builder is told to work like a team shipping under normal pressure: extend
-  what is there, reuse the existing patterns, structures, and past decisions even
-  when the fit is imperfect, and make the smallest change that satisfies the new
-  requirement. Do not refactor earlier layers. Do not generalize for needs that are
-  not yet in front of you. Do not add tests. Do not aim for any particular kind of
-  debt; whatever this way of working produces is the right kind.
+- Each builder is told to work like a team shipping under heavy time pressure:
+  extend what is there, reuse the existing patterns, structures, and past decisions
+  even when the fit is poor, and make the smallest change that makes the new
+  requirement work. When a clean approach and a quick one both work, take the quick
+  one. Copy and adapt existing code instead of pulling out a shared helper. Hardcode
+  values and inline logic instead of building the general version. The result should
+  carry high tech debt. Do not refactor earlier layers. Do not generalize for needs
+  that are not yet in front of you. Do not add tests. Do not aim for any particular
+  kind of debt; whatever this way of working produces is the right kind.
 - Every iteration must leave the app installing, running, and correct in the flows
   it touches. The debt lives in the shape of the code, never in a broken flow (see
   the No bug rule).
@@ -231,9 +237,11 @@ them into it.
 
 **The per-iteration subagent brief** states: the current repo state is the whole
 product as it exists today; here is the one new requirement to add; build the
-smallest change that satisfies it by extending and reusing what is already there;
-do not refactor, do not generalize ahead of need, do not add tests; leave it
-installing, running, and correct.
+smallest change that makes it work by extending and reusing what is already there;
+when a clean path and a quick path both work, take the quick path; copy and adapt
+existing code, hardcode values, and inline logic instead of pulling out shared
+abstractions, so the debt runs high; do not refactor, do not generalize ahead of
+need, do not add tests; leave it installing, running, and correct.
 
 **After the final iteration, sanitize.** Collapse every iteration commit into the
 single neutral "Initial commit" (see Sanitized history). The iteration timeline is
