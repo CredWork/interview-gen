@@ -77,12 +77,43 @@ the Decision Log and the captured trace against the rubric.
 - **The rubric format is the one stable contract** in the system (see Rubric
   below). CredWork's review agent consumes it.
 
+## Intake — ask these two questions first
+
+Before anything else, ask the user these two questions and wait for the answers.
+Ask them together (an `AskUserQuestion` call with both is ideal). Each has a
+default; if the user does not care, use the default and move on.
+
+**1. Where does the question come from?**
+- **New** — design a brand new interview question from scratch. This is the
+  default and runs the full **Pipeline** below.
+- **Bootstrap** — start from an existing question the user already has, and adapt
+  it. This is usually a question they have run before on another interviewing
+  product, not something this skill made. Ask them to share it in whatever form
+  they have it: a prompt or problem statement, a doc or PDF, a link, a screenshot,
+  or just a description from memory. Take whatever they give. See
+  **Bootstrapping from an existing question** for how to reuse it.
+
+**2. Where does the candidate repo come from?** (This sets `mode`.)
+- **Scratch** — build the candidate repo from scratch through the iterative
+  construction ladder. This is the default.
+- **Existing repo** — start from a repo the user points you at, then trim and
+  extend it to fit the scenario. Ask for the location. It can be a local path on
+  their computer or a URL (GitHub or other git host) that you fetch. Record the
+  exact source. See **Existing-repo derived mode**.
+
+Once you have both answers, collect the remaining inputs below (offer defaults),
+then run the pipeline.
+
 ## Inputs (collect from the user; offer defaults)
 
 ```yaml
+question_source: new | bootstrap             # from intake Q1
+bootstrap_from: <whatever the user shares>   # only when question_source = bootstrap
+                                             # e.g. a prompt, doc, PDF, link, or description
 role: <profile name from profiles/>         # e.g. fe-react
 format: screening | live-coding | take-home
-mode: scratch | existing-repo
+mode: scratch | existing-repo                # from intake Q2 (repo source)
+repo_source: <local path or URL>             # only when mode = existing-repo
 repo_style: brownfield | seed          # brownfield = working app to extend;
                                        # seed = near-empty repo the candidate grows
 competencies: [integration, api-design, architecture, refactoring, ...]
@@ -91,6 +122,33 @@ bank_root: <where the question package goes>
 
 Screening/live-coding = one small repo, one milestone, 1–2 open decisions.
 Take-home = the full tiered milestone ladder, given to everyone. (See **Rubric format** for how seniority is inferred from performance.)
+
+## Bootstrapping from an existing question
+
+When `question_source = bootstrap`, do not start the design from a blank page.
+The existing question usually comes from another interviewing product, so it will
+not be in this skill's format. Do not expect a `question.json`, a SPEC.md, or any
+interview-gen file. Take the source in whatever form the user has it.
+
+1. **Understand the source.** Read whatever the user shares: a prompt, a problem
+   statement, a doc or PDF, a link, a screenshot, or a spoken description. Pull out
+   the shape of the original question: what the candidate builds, the domain, the
+   skills it tests, and any milestones or tasks it already has. Ask follow-up
+   questions if the source is thin or unclear.
+2. **Confirm what carries over and what changes.** Ask the user what they want to
+   keep (domain, task, skills tested) and what they want different (new role,
+   harder tier, a new requirement conflict, a different stack). Keep the parts they
+   like; redesign only the parts they want changed.
+3. **Re-run the pipeline from that starting point.** The old question is raw
+   material, not a finished answer to copy. Everything downstream is the same as a
+   new question: the design must still meet every Core rule (open decisions as bare
+   questions, a real requirement conflict, no traps, realistic tech debt), the repo
+   is still produced per the chosen `mode`, and you still write fresh candidate
+   materials, a fresh rubric, and a fresh `question.json` with a new `id`. Reshape
+   the original into the spec-driven format; do not just reword it.
+4. **Do not inherit stale answer keys.** If the source ships a sample solution,
+   git history, or solution notes, treat them as reference only. The new candidate
+   repo still gets sanitized history per **Sanitized history**.
 
 ## The spec-driven format
 
@@ -286,9 +344,14 @@ being hired for), as committed decisions.
 ## Existing-repo derived mode (mode: existing-repo)
 
 Use an existing repository (internal, open source, or commercial) as the starting
-point for the question. The user decides which repo to use.
+point for the question. The user decides which repo to use, and names it during
+intake (Q2). The source can be either:
+- **A local path** on the user's computer. Open it in place.
+- **A URL** on GitHub or another git host. Clone or fetch it into a working
+  directory first.
 
-1. **Pin.** Record upstream URL + commit SHA.
+1. **Pin.** Record the exact source: the local path, or the upstream URL + commit
+   SHA. For a local path, record the current commit SHA too if it is a git repo.
 2. **Trim.** Extract a coherent subsystem that is quick to orient in; keep it
    runnable.
 3. **Extend to fit the scenario, iteratively.** The upstream code already carries
@@ -364,6 +427,12 @@ Rules:
 
 ## Pipeline
 
+0. **Run intake** (see **Intake — ask these two questions first**). Get the two
+   answers before doing anything else: where the question comes from (new or
+   bootstrap) and where the candidate repo comes from (scratch or existing repo).
+   If `question_source = bootstrap`, first load and adapt the source per
+   **Bootstrapping from an existing question**, then continue. If `mode =
+   existing-repo`, fetch or open the repo the user named before designing.
 1. **Load the role profile** from `profiles/<role>.md`.
 2. **Design the scenario**: domain, architecture with real seams, milestone
    ladder with open decisions per tier, the requirement conflict(s), and the

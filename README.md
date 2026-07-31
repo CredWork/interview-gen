@@ -24,12 +24,30 @@ cp -r interview-gen <your-claude-skills-path>/
 
 ## Usage
 
-In Claude, invoke the skill by typing `/interview-gen` or "generate an interview question".
+Just tell Claude what you want in plain language, for example:
 
-You'll be prompted for:
+> I want to build a new interview question
+
+Claude loads this skill automatically and asks you the right questions. You don't
+need to remember any command or flag. (You can still type `/interview-gen` if you
+prefer.)
+
+Claude starts by asking two questions:
+
+1. **Where does the question come from?**
+   - **New** — design a brand new question from scratch.
+   - **Bootstrap** — start from a question you already have, often one you ran on
+     another interviewing product. Share it in whatever form you have it: a prompt,
+     a doc or PDF, a link, a screenshot, or just a description. Claude reshapes it
+     into this format.
+2. **Where does the candidate repo come from?**
+   - **Scratch** — Claude builds the starter repo from scratch.
+   - **Existing repo** — point Claude at a repo to start from. It can be a local
+     path on your computer or a URL that Claude fetches.
+
+Then Claude collects the rest (each with a sensible default):
 - **role** — hiring role (choose from available profiles: `fe-react`, `generic-swe`)
 - **format** — `screening`, `live-coding`, or `take-home`
-- **mode** — `scratch` (build from spec) or `oss-derived` (wrap an existing OSS repo)
 - **competencies** — what you're evaluating (e.g., `["architecture", "refactoring", "integration"]`)
 
 The skill then outputs a folder (`<question-id>/`) containing:
