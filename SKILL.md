@@ -65,11 +65,12 @@ the Decision Log and the captured trace against the rubric.
   keep", "never sits still"). Plainer wording must never cost precision — every REQ, open decision,
   and requirement conflict stays exact, and open decisions stay bare questions
   (no options or hints creep in while simplifying).
-- **Stay role-generic in this file.** Concrete examples of domains, features, and
-  decisions live in `profiles/<role>.md` only.
+- **Keep this file role-generic.** These rules hold for every question. The
+  concrete domain, features, stack, and decisions come from the user's intake
+  answers (the target profile), not from this file.
 - **Locally runnable, always.** Fresh laptop + stated prereqs + README steps =
   running system. No cloud accounts. Local substitutes (Docker, emulators, etc.)
-  are fine per the role profile.
+  are fine when the target profile's stack calls for them.
 - **No manual write-up files.** Decisions land in the spec's Decision Log via the
   agent; broader documentation happens through the candidate's CredWork tooling.
 - **Sanitized history.** The candidate repo is a fresh `git init` with a single
@@ -77,11 +78,13 @@ the Decision Log and the captured trace against the rubric.
 - **The rubric format is the one stable contract** in the system (see Rubric
   below). CredWork's review agent consumes it.
 
-## Intake — ask these two questions first
+## Intake — ask these questions first
 
-Before anything else, ask the user these two questions and wait for the answers.
-Ask them together (an `AskUserQuestion` call with both is ideal). Each has a
-default; if the user does not care, use the default and move on.
+Before anything else, ask the user the questions below and wait for the answers.
+Use `AskUserQuestion` calls (up to four questions per call, so this takes two
+calls). Each question has a default. If the user does not care, use the default
+and move on. This skill has no fixed role profiles: the target profile is built
+from these answers, not loaded from a file.
 
 **1. Where does the question come from?**
 - **New** — design a brand new interview question from scratch. This is the
@@ -101,7 +104,29 @@ default; if the user does not care, use the default and move on.
   their computer or a URL (GitHub or other git host) that you fetch. Record the
   exact source. See **Existing-repo derived mode**.
 
-Once you have both answers, collect the remaining inputs below (offer defaults),
+**3. What profile should the question target?** Ask these to define the role,
+instead of loading a profile file. Offer sensible defaults and let the user type
+their own answer for any of them.
+- **Role.** What role is this for? For example backend, front-end, full-stack,
+  systems, data engineering, mobile, ML. Free text is fine; take whatever they
+  say.
+- **Tech stack.** Is the stack pinned, or is it the candidate's choice? If pinned,
+  which languages, frameworks, and tools? If it is the candidate's choice, note
+  that and pin only what the role truly requires. Keep it locally runnable per the
+  **Core rules** (fresh laptop plus stated prereqs, no cloud accounts).
+- **Domain.** What product area or problem domain should the scenario sit in? For
+  example logs and metrics, payments, scheduling, developer tooling, e-commerce.
+  If the user has no preference, you pick one that fits the role and say which.
+- **Competencies.** What do you most want to evaluate? For example architecture,
+  refactoring, integration, API design, data-structure and algorithm judgment,
+  concurrency, debugging judgment. These drive the open decisions and the rubric.
+
+From the answers, write a short **target-profile brief** (role, stack decision,
+domain, competencies, and the local-runnability recipe) and use it wherever the
+pipeline below says "the target profile". Confirm the brief with the user before
+building if any answer was a default you chose for them.
+
+Once you have all answers, collect the remaining inputs below (offer defaults),
 then run the pipeline.
 
 ## Inputs (collect from the user; offer defaults)
@@ -110,13 +135,16 @@ then run the pipeline.
 question_source: new | bootstrap             # from intake Q1
 bootstrap_from: <whatever the user shares>   # only when question_source = bootstrap
                                              # e.g. a prompt, doc, PDF, link, or description
-role: <profile name from profiles/>         # e.g. fe-react
+# Target profile (from intake Q3) — built from answers, not a profile file:
+role: <free text>                            # e.g. backend, fe-react, full-stack, data-eng
+stack: <pinned stack, or "candidate's choice">   # pin only what the role requires
+domain: <product area for the scenario>      # e.g. logs/metrics, payments, scheduling
+competencies: [integration, api-design, architecture, refactoring, ...]
 format: screening | live-coding | take-home
 mode: scratch | existing-repo                # from intake Q2 (repo source)
 repo_source: <local path or URL>             # only when mode = existing-repo
 repo_style: brownfield | seed          # brownfield = working app to extend;
                                        # seed = near-empty repo the candidate grows
-competencies: [integration, api-design, architecture, refactoring, ...]
 bank_root: <where the question package goes>
 ```
 
@@ -239,7 +267,7 @@ No tier is assigned by level. Every candidate receives the full ladder and goes
 as far as they can. The tiers differ by decision class, not volume, so where a
 candidate reaches and how they handle each class reveals their level. The rubric
 maps that performance to a band. Concrete milestone ideas are role-specific —
-take them from the profile.
+derive them from the target profile the user defined in intake.
 
 - **Tier 1 — foundational.** 2–3 small milestones with crisp REQs that require
   reading and fitting into the existing code, each with one small-scope open
@@ -433,7 +461,9 @@ Rules:
    If `question_source = bootstrap`, first load and adapt the source per
    **Bootstrapping from an existing question**, then continue. If `mode =
    existing-repo`, fetch or open the repo the user named before designing.
-1. **Load the role profile** from `profiles/<role>.md`.
+1. **Assemble the target profile** from the intake Q3 answers (role, stack,
+   domain, competencies, local-runnability recipe). Write the short
+   target-profile brief. This replaces loading a profile file.
 2. **Design the scenario**: domain, architecture with real seams, milestone
    ladder with open decisions per tier, the requirement conflict(s), and the
    **evolution timeline** (the ordered iterations whose accretion produces the tech

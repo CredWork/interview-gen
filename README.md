@@ -45,10 +45,15 @@ Claude starts by asking two questions:
    - **Existing repo** — point Claude at a repo to start from. It can be a local
      path on your computer or a URL that Claude fetches.
 
-Then Claude collects the rest (each with a sensible default):
-- **role** — hiring role (choose from available profiles: `fe-react`, `generic-swe`)
-- **format** — `screening`, `live-coding`, or `take-home`
+It also asks a few questions to define the **target profile** for the question
+(there are no fixed profile files — you describe what you want):
+- **role** — the hiring role, in your own words (e.g. backend, front-end, full-stack, data engineering)
+- **stack** — pinned to a specific stack, or the candidate's choice
+- **domain** — the product area the scenario sits in (e.g. logs/metrics, payments, scheduling)
 - **competencies** — what you're evaluating (e.g., `["architecture", "refactoring", "integration"]`)
+
+Then Claude collects the rest (each with a sensible default):
+- **format** — `screening`, `live-coding`, or `take-home`
 
 The skill then outputs a folder (`<question-id>/`) containing:
 - `meta.yaml` — question metadata and prose (scenario, tagline, candidate_brief)
@@ -66,22 +71,25 @@ After generating a question, the `question.json` file contains the full question
 
 The schema includes all candidate-facing content (prompt, repo link if published), rubric criteria, competencies, and metadata.
 
-## Profiles
+## Target profile
 
-The skill ships with two role profiles:
+The skill has no fixed profile files. Instead, at the start it asks you a few
+questions to define the profile for this question:
 
-### fe-react
-Front-end React engineer. Covers:
-- React 18+, TypeScript, Vite
-- State management, data fetching, caching
-- Component design and accessibility
-- Bundled local API server for realistic seams
+- **Role** — backend, front-end, full-stack, systems, data engineering, mobile,
+  ML, or anything else. Free text; describe it however you like.
+- **Stack** — pin a specific stack (languages, frameworks, tools) or leave it as
+  the candidate's choice. Whatever you pick stays locally runnable: a fresh laptop
+  plus stated prereqs, no cloud accounts.
+- **Domain** — the product area the scenario sits in (logs/metrics, payments,
+  scheduling, developer tooling, e-commerce, and so on). Claude picks one that
+  fits the role if you have no preference.
+- **Competencies** — what you most want to evaluate (architecture, refactoring,
+  integration, API design, data-structure and algorithm judgment, concurrency,
+  and so on). These drive the open decisions and the rubric.
 
-### generic-swe
-General software engineer. A role-agnostic template suitable for:
-- Backend, systems, or full-stack questions
-- Questions where the role doesn't fit a specialized profile
-- Custom stacks (document your own assumptions in the spec)
+Claude turns your answers into a short target-profile brief and builds the
+question against it.
 
 ## Core principles
 
