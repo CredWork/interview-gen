@@ -28,8 +28,9 @@ the Decision Log and the captured trace against the rubric.
   touch.
 - **No test deliverables or oracles.** Don't require or ship tests. The candidate's
   agent would author both the code and the test that "verifies" it — a circular
-  check that proves nothing. Correctness is judged by running the tool/app (app
-  behavior), not by a suite the candidate wrote.
+  check that proves nothing. The candidate's work is judged by the decisions they
+  make and how they leverage their coding agent, not by a suite the candidate
+  wrote.
 - **No candidate traps, no hidden tensions.** Never engineer bait (tempting wrong
   fixes, misleading naming, decoy code), and never hide a gap or a contradiction to
   see who stumbles. Every judgment point is visible — an open decision, or two
@@ -490,7 +491,7 @@ Rules:
    - Prose fields: `scenario`, `summary`, `tagline`, `questionText` (from `candidate_brief`)
    - Full rubric: non-`functional` items from `review/rubric.yaml`, including all signal definitions,
      weights, and evidence sources
-   - `repoUrl`: null (will be added later if the question starter repo is published to GitHub)
+   - `repoUrl`: null (added once the repo is published to GitHub)
 
 The skill uses three distinct prose fields (all included in question.json):
 
@@ -511,10 +512,10 @@ The skill uses three distinct prose fields (all included in question.json):
   callouts, no scoring language. Frame what they're building, what's in the repo,
   and how to work through it (milestones in order; the agent surfaces open
   decisions; record them in the Decision Log). Open with a **Getting started**
-  line telling the candidate to create their own copy of the starter repo via
-  GitHub's **Use this template → Create a new repository**, clone it, and commit
-  + push their solution there (the per-question starter repo must be a GitHub
-  *template repository*). 
+  line telling the candidate to clone their copy, set up CredWork's
+  instrumentation inside the folder of the repo they cloned by following the
+  instructions below, and do their work there. Do not hardcode a clone URL in the
+  brief; it comes from the question's `repoUrl`.
 
 ## question.json — the complete output
 
@@ -556,8 +557,7 @@ The `question.json` schema (exact field names and types):
 **Rules:**
 - All fields are required except `repoUrl` (null until published), `seniority`,
   and optional subfields.
-- `repoUrl` remains null if the question has not been pushed to GitHub. It will
-  be added later by a publish step (if applicable).
+- `repoUrl` is `null` until the repo is published to GitHub, then it is added.
 - `questionText` is derived directly from `meta.yaml`'s `candidate_brief` field.
   It must be valid markdown and must NOT leak rubric mechanics.
 - `rubrics` is built by parsing `review/rubric.yaml` and filtering to non-`functional`
