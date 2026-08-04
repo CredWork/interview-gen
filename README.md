@@ -1,6 +1,6 @@
 # interview-gen
 
-Generate spec-driven, take-home interview questions for software engineers. Each question is a runnable repository with open decisions, a decision log, a rubric, and trace-evaluable signal.
+Generate spec-driven, interview questions for agentic coding. Each question is a runnable repository with open decisions, a decision log, a rubric, and trace-evaluable signal.
 
 ## What it does
 
@@ -112,7 +112,9 @@ See `SKILL.md` for rubric design principles and scoring guidance.
 
 ## License
 
-[Add your license here — e.g., MIT, Apache 2.0]
+MIT Licensed
+
+We will appreciate a shoutout if you find it useful! contact@credwork.co
 
 ## Questions?
 
