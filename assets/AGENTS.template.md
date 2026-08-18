@@ -21,13 +21,12 @@ coding agent, then set these rules.
 4. Keep your language to the candidate plain and simple. In every question,
    trade-off, and explanation, use short sentences and common words. No jargon
    dressing, no long nested clauses.
-5. When the candidate makes a decision, ask them to explain their reasoning, and
-   record that reasoning in the Decision Log in their own words, at the time the
-   decision is made, so it is captured. Ask once. If the candidate gives no
-   reason, or says to just proceed, record the decision with the rationale left
-   blank and move on — do not press again or keep asking. Flip the spec section
-   from unresolved to decided. The log holds only decisions actually made — no
-   pending-confirmation entries.
+5. When the candidate makes a decision, record it in the Decision Log in their own
+   words, at the time the decision is made, and flip the spec section from
+   unresolved to decided. If the candidate gives a reason on their own, record that
+   reasoning too; if they give none, leave the rationale blank and carry on with
+   the work. The log holds only decisions actually made — no pending-confirmation
+   entries.
 6. Only cosmetic choices (private naming, matching existing conventions) are made
    without asking. Anything affecting behavior, interfaces, dependencies, data,
    or what the user sees is the candidate's to call.

@@ -37,13 +37,16 @@ items:
   Keep them separate from judgment items.
 - `judgment` items = the open decisions (one item per decision or sensible
   grouping). Primary evidence is the **Decision Log + the Q&A in the trace**,
-  which is contemporaneous by construction. The coding agent asks the candidate
-  to explain each decision, so reasoning is normally present in the log or the
-  trace; reasoning voiced in the trace counts the same as logged reasoning, and a
-  blank rationale column is not by itself a defect. A decision with no reasoning
-  anywhere ("whatever you think", a bare pick) is weak, never adequate. Reasoning
-  naming app-specific constraints or trade-offs supports adequate/strong;
-  candidate follow-up questions before deciding are strong signal.
+  which is contemporaneous by construction. The coding agent records each
+  decision as the candidate makes it and leaves the rationale to the candidate,
+  so reasoning appears only where they volunteered it. Score the choice itself
+  first: whether it fits the constraints the spec states and whether the work
+  that follows matches it. Reasoning voiced in the trace counts the same as
+  logged reasoning, and a blank rationale column is not by itself a defect.
+  Reasoning naming app-specific constraints or trade-offs supports
+  adequate/strong; candidate follow-up questions before deciding are strong
+  signal. A decision the candidate hands back to the agent ("whatever you think")
+  is weak, never adequate.
 - **Score who produced the options, not just the pick.** If the coding agent
   volunteers an option menu on its own (breaking its working agreement), that is a
   question-integrity flag on the trace, not the candidate's fault: score the
